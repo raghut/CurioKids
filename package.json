@@ -12,9 +12,14 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"db:init": "node --env-file=.env scripts/init-db.mjs"
+		"db:init": "node --env-file=.env scripts/init-db.mjs",
+		"app:seed": "node scripts/app-seed.mjs",
+		"build:app": "node scripts/build-app.mjs",
+		"app:sync": "npm run build:app && cap sync"
 	},
 	"devDependencies": {
+		"@capacitor/cli": "^8.7.1",
+		"@sveltejs/adapter-static": "^3.0.11",
 		"@sveltejs/adapter-vercel": "^6.3.3",
 		"@sveltejs/kit": "^2.57.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
@@ -27,6 +32,9 @@
 		"vitest": "^4.1.10"
 	},
 	"dependencies": {
+		"@capacitor/android": "^8.7.1",
+		"@capacitor/app": "^8.1.3",
+		"@capacitor/core": "^8.7.1",
 		"@neondatabase/serverless": "^1.1.0",
 		"@vercel/blob": "^2.6.1",
 		"lucide-svelte": "^1.0.1"

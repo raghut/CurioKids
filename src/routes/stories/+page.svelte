@@ -6,6 +6,7 @@
 	import { generatedStories } from '$lib/stores/generatedStories';
 	import { loadStories } from '$lib/data/loadContent';
 	import { warmStories } from '$lib/data/warmCache';
+	import { contentFetch } from '$lib/app/contentFetch';
 	import { seedActiveThemes } from '$lib/data/themes';
 	import {
 		curatedToFilterable,
@@ -59,7 +60,7 @@
 		themesLoaded = true;
 		void (async () => {
 			try {
-				const res = await fetch('/api/themes');
+				const res = await contentFetch('/api/themes');
 				if (res.ok) {
 					const data = (await res.json()) as { themes: ThemeOption[] };
 					themeOptions = data.themes ?? [];

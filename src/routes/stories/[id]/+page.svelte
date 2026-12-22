@@ -8,6 +8,7 @@
 	import { X, Printer } from 'lucide-svelte';
 	import PrintableStory from '$lib/components/PrintableStory.svelte';
 	import StoryReader from '$lib/components/StoryReader.svelte';
+	import { IS_APP } from '$lib/app/platform';
 	import type { Story, GeneratedStory } from '$lib/types';
 
 	let story = $state<Story | GeneratedStory | null>(null);
@@ -109,13 +110,15 @@
 				onDone={done}
 			>
 				{#snippet actions()}
-					<button
-						onclick={() => window.print()}
-						class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
-						aria-label="Print"
-					>
-						<Printer size={26} strokeWidth={1.5} />
-					</button>
+					{#if !IS_APP}
+						<button
+							onclick={() => window.print()}
+							class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
+							aria-label="Print"
+						>
+							<Printer size={26} strokeWidth={1.5} />
+						</button>
+					{/if}
 					{@render closeButton()}
 				{/snippet}
 			</StoryReader>

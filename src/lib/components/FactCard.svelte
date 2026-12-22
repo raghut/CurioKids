@@ -33,7 +33,7 @@
 
 	const te = $derived(language === 'te');
 	const isImage = $derived(
-		coverImage.startsWith('/') || coverImage.startsWith('data:') || coverImage.startsWith('http')
+		coverImage.startsWith('/') || coverImage.startsWith('data:') || coverImage.startsWith('http') || coverImage.startsWith('blob:')
 	);
 	const coverLayers = $derived(
 		scene ? [...(SCENE_CATALOG[scene.id]?.cover ?? scene.section_layers[0] ?? [])] : []

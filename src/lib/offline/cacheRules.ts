@@ -17,6 +17,11 @@ export type CacheRule = 'shell' | 'data' | 'page' | 'image' | 'skip';
 
 const DATA_PATHS = [/^\/api\/facts(\/[^/]+)?$/, /^\/api\/stories(\/[^/]+)?$/, /^\/api\/themes$/];
 
+/** The public, read-only content APIs. The store app calls these from its own origin. */
+export function isContentApi(pathname: string): boolean {
+	return DATA_PATHS.some((re) => re.test(pathname));
+}
+
 export function cacheRule(
 	req: { method: string; url: string; mode?: string; destination?: string },
 	opts: { origin: string; shellPaths: ReadonlySet<string> }
@@ -28,7 +33,7 @@ export function cacheRule(
 	if (sameOrigin) {
 		if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/admin')) return 'skip';
 		if (opts.shellPaths.has(url.pathname)) return 'shell';
-		if (DATA_PATHS.some((re) => re.test(url.pathname))) return 'data';
+		if (isContentApi(url.pathname)) return 'data';
 		if (url.pathname.startsWith('/api/')) return 'skip';
 		if (req.mode === 'navigate') return 'page';
 	}

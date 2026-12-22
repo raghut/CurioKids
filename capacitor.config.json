@@ -1,0 +1,9 @@
+{
+	"appId": "com.curiokids.app",
+	"appName": "CurioKids",
+	"webDir": "build-app",
+	"backgroundColor": "#ffffff",
+	"plugins": {
+		"SystemBars": { "insetsHandling": "native", "style": "LIGHT" }
+	}
+}

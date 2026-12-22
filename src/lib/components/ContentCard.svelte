@@ -23,7 +23,7 @@
 	<div class="aspect-square bg-butter/30 flex items-center justify-center text-4xl">
 		{#if scene}
 			<FactScene sceneId={scene.id} layers={coverLayers} still cover />
-		{:else if coverImage.startsWith('/') || coverImage.startsWith('data:') || coverImage.startsWith('http')}
+		{:else if coverImage.startsWith('/') || coverImage.startsWith('data:') || coverImage.startsWith('http') || coverImage.startsWith('blob:')}
 			<img src={coverImage} alt={title} class="w-full h-full object-cover" />
 		{:else}
 			<span>{coverImage}</span>

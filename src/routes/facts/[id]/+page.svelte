@@ -16,10 +16,12 @@
 		if ($language && id) {
 			fact = null;
 			notFound = false;
-			loadFact(id, $language).then((f) => {
-				fact = f;
-				notFound = f === null;
-			});
+			loadFact(id, $language)
+				.then((f) => {
+					fact = f;
+					notFound = f === null;
+				})
+				.catch(() => (notFound = true));
 		}
 	});
 
