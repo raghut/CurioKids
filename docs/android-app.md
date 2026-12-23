@@ -35,6 +35,17 @@ phone the next time that list loads online.
 The starter set holds published facts and published animated-scene stories only. Generated
 stories are never bundled, because their text can contain a real child's name.
 
+## Old phones
+
+The app runs inside the phone's **Android System WebView**, which can be years behind if the
+phone does not get updates. The website targets browsers from 2023 on, so its build shows a
+blank page there. `build-app.mjs` therefore compiles the app for **Chrome 80 (2020)**: older
+JavaScript syntax, rewritten CSS (`app-css.mjs`) and one missing function (`app-polyfill.js`).
+Anything older sees `app-too-old.html`, which asks for a WebView update.
+
+A new browser feature used in a kid screen can break this without failing any test, so try the
+app on an old WebView before a release.
+
 ## Before the first store release
 
 - Final icon (the current one is a placeholder) and store screenshots.

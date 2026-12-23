@@ -3,6 +3,8 @@
 	"appName": "CurioKids",
 	"webDir": "build-app",
 	"backgroundColor": "#ffffff",
+	"server": { "errorPath": "too-old.html" },
+	"android": { "minWebViewVersion": 80 },
 	"plugins": {
 		"SystemBars": { "insetsHandling": "native", "style": "LIGHT" }
 	}

@@ -17,7 +17,7 @@
 	{:else if section.type === 'discovery'}
 		<p class="text-2xl text-center {lead}" lang={te ? 'te' : undefined}>{section.text}</p>
 	{:else if section.type === 'fun_facts'}
-		<ul class="space-y-3 self-stretch">
+		<ul class="flex flex-col gap-3 self-stretch">
 			{#each section.items as item}
 				<li class="text-2xl {lead}" lang={te ? 'te' : undefined}>• {item}</li>
 			{/each}
