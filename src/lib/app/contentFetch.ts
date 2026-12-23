@@ -45,7 +45,8 @@ const content = idbStore<unknown>('content');
 const pictures = idbStore<Blob>('pictures');
 
 let seeding: Promise<Record<string, unknown>> | undefined;
-const seed = () => (seeding ??= fetch('/seed.json').then((r) => (r.ok ? r.json() : {})));
+const seed = (): Promise<Record<string, unknown>> =>
+	(seeding ??= fetch('/seed.json').then((r) => (r.ok ? r.json() : {})));
 
 const shown = new Map<string, string>();
 
@@ -62,6 +63,17 @@ async function localPictures(body: unknown): Promise<unknown> {
 export function contentFetch(path: string): Promise<Response> {
 	if (!IS_APP) return fetch(path);
 	return loadContent(path, { store: content, seed, localPictures, network: (p) => fetch(API_BASE + p) });
+}
+
+/** What this device already holds for a content call, without touching the network. */
+export async function savedContent(path: string): Promise<unknown> {
+	if (IS_APP) {
+		const kept = (await content.get(path).catch(() => undefined)) ?? (await seed())[path];
+		return kept === undefined ? undefined : localPictures(kept);
+	}
+	// On the website the service worker did the saving.
+	if (typeof caches === 'undefined') return undefined;
+	return (await caches.match(path))?.json();
 }
 
 /** Keep a picture on the phone. A picture's address never changes, so once is enough. */

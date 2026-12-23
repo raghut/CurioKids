@@ -3,8 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { language } from '$lib/stores/language';
 	import { progress } from '$lib/stores/progress';
-	import { generatedStories } from '$lib/stores/generatedStories';
 	import { loadStories } from '$lib/data/loadContent';
+	import { watchContent } from '$lib/data/watchContent';
 	import { warmStories } from '$lib/data/warmCache';
 	import { contentFetch } from '$lib/app/contentFetch';
 	import { seedActiveThemes } from '$lib/data/themes';
@@ -40,17 +40,20 @@
 		failed = false;
 		loadStories($language).then((s) => (curated = s));
 		const lang = $language;
-		generatedStories
-			.loadGallery(lang)
-			.then((g) => {
-				generated = g;
+		return watchContent<{ stories: StorySummary[] }>(`/api/stories?language=${lang}`, {
+			data: (body) => {
+				generated = body.stories;
+				loading = false;
 				warmStories(
-					g.map((x) => x.id),
+					generated.map((x) => x.id),
 					lang
 				);
-			})
-			.catch(() => (failed = true))
-			.finally(() => (loading = false));
+			},
+			failed: () => {
+				failed = true;
+				loading = false;
+			}
+		});
 	});
 
 	// Independent of the gallery: a failed theme fetch must not hide the stories,

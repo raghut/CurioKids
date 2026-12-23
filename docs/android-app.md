@@ -28,8 +28,8 @@ The test app is `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## Offline
 
 iPhone apps cannot use the website's service worker, so the app keeps content in IndexedDB
-(`src/lib/app/`) with the same rules: network first with a 4-second limit, then the saved copy,
-then the bundled starter set (`content/app-seed.json`). Unpublished items are removed from the
+(`src/lib/app/`) and falls back to the bundled starter set (`content/app-seed.json`). Screens
+show what is already on the phone at once and update when the server has something newer. Unpublished items are removed from the
 phone the next time that list loads online.
 
 The starter set holds published facts and published animated-scene stories only. Generated

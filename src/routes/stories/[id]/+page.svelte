@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { language } from '$lib/stores/language';
 	import { progress } from '$lib/stores/progress';
-	import { generatedStories } from '$lib/stores/generatedStories';
+	import { watchContent } from '$lib/data/watchContent';
 	import { loadStory } from '$lib/data/loadContent';
 	import { X, Printer } from 'lucide-svelte';
 	import PrintableStory from '$lib/components/PrintableStory.svelte';
@@ -21,21 +21,19 @@
 		notFound = false;
 
 		// Try the backend gallery first (generated stories).
-		generatedStories.getStory(id).then((gen) => {
-			if (gen) {
-				story = gen;
-				return;
-			}
+		const lang = $language;
+		return watchContent<{ story: GeneratedStory }>(`/api/stories/${id}`, {
+			data: (body) => (story = body.story),
 			// Fall back to curated (bundled) content.
-			if ($language) {
-				loadStory(id, $language).then((s) => {
+			missing: () => {
+				if (!lang) return void (notFound = true);
+				void loadStory(id, lang).then((s) => {
 					story = s;
 					notFound = s === null;
 				});
-			} else {
-				notFound = true;
-			}
-		}).catch(() => (notFound = true));
+			},
+			failed: () => (notFound = true)
+		});
 	});
 
 	type ViewPage = { text: string; image_url?: string };

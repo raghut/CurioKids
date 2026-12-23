@@ -33,18 +33,18 @@ async function swReady(): Promise<boolean> {
 	});
 }
 
-async function warm(key: string, listUrl: string, itemUrls: string[]) {
-	if (warmed.has(key)) return;
-	warmed.add(key);
-	if (!(await swReady())) {
-		warmed.delete(key);
-		return;
-	}
-	// On the very first visit the list itself loaded before the worker took over.
-	const queue = [listUrl, ...itemUrls];
+async function warm(listUrl: string, itemUrls: string[]) {
+	// Per item, not per list: a list is shown from the saved copy first and again when the
+	// server adds something, and only the additions still need fetching.
+	const queue = [listUrl, ...itemUrls].filter((url) => !warmed.has(url));
+	queue.forEach((url) => warmed.add(url));
+	if (!(await swReady())) return queue.forEach((url) => warmed.delete(url));
+
 	const work = async () => {
 		for (let url = queue.shift(); url; url = queue.shift()) {
 			try {
+				// The list itself is here because on a very first visit it loaded before the
+				// service worker took over.
 				const res = await contentFetch(url);
 				if (!res.ok || url === listUrl) continue;
 				for (const src of pictureUrls(await res.json())) {
@@ -53,6 +53,7 @@ async function warm(key: string, listUrl: string, itemUrls: string[]) {
 				}
 			} catch {
 				// Offline mid-way or one bad item: the rest still get saved.
+				warmed.delete(url);
 			}
 		}
 	};
@@ -61,7 +62,6 @@ async function warm(key: string, listUrl: string, itemUrls: string[]) {
 
 export function warmFacts(ids: string[], language: Language) {
 	void warm(
-		`facts:${language}`,
 		`/api/facts?language=${language}`,
 		ids.map((id) => `/api/facts/${encodeURIComponent(id)}?language=${language}`)
 	);
@@ -69,7 +69,6 @@ export function warmFacts(ids: string[], language: Language) {
 
 export function warmStories(ids: string[], language: Language) {
 	void warm(
-		`stories:${language}`,
 		`/api/stories?language=${language}`,
 		ids.map((id) => `/api/stories/${encodeURIComponent(id)}`)
 	);
