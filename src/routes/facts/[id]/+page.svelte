@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { language } from '$lib/stores/language';
 	import { progress } from '$lib/stores/progress';
-	import { loadFact } from '$lib/data/loadContent';
+	import { watchContent } from '$lib/data/watchContent';
 	import FactReader from '$lib/components/FactReader.svelte';
 	import { X } from 'lucide-svelte';
 	import type { Fact } from '$lib/types';
@@ -16,9 +16,9 @@
 		if ($language && id) {
 			fact = null;
 			notFound = false;
-			loadFact(id, $language).then((f) => {
-				fact = f;
-				notFound = f === null;
+			return watchContent<{ fact: Fact }>(`/api/facts/${id}?language=${$language}`, {
+				data: (body) => (fact = body.fact),
+				failed: () => (notFound = true)
 			});
 		}
 	});

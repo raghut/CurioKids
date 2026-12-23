@@ -1,6 +1,5 @@
 import { writable } from 'svelte/store';
 import { env as publicEnv } from '$env/dynamic/public';
-import type { GeneratedStory, Language, StorySummary } from '$lib/types';
 
 /**
  * Per-device daily generation limit (client-side, UX only). Defaults to 20 to
@@ -37,21 +36,6 @@ function createGeneratedStoriesStore() {
 
 	return {
 		subscribe,
-		/** Fetch the shared gallery list for a language. */
-		async loadGallery(language: Language): Promise<StorySummary[]> {
-			const res = await fetch(`/api/stories?language=${language}`);
-			if (!res.ok) throw new Error('gallery load failed');
-			const data = (await res.json()) as { stories: StorySummary[] };
-			return data.stories;
-		},
-		/** Fetch one full story by id (null if not found). */
-		async getStory(id: string): Promise<GeneratedStory | null> {
-			const res = await fetch(`/api/stories/${id}`);
-			if (res.status === 404) return null;
-			if (!res.ok) throw new Error('story load failed');
-			const data = (await res.json()) as { story: GeneratedStory };
-			return data.story;
-		},
 		/** Record one successful generation for the client-side daily UX counter. */
 		recordGeneration() {
 			update((state) => {

@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { language } from '$lib/stores/language';
 	import { progress } from '$lib/stores/progress';
-	import { loadFacts } from '$lib/data/loadContent';
+	import { watchContent } from '$lib/data/watchContent';
 	import { warmFacts } from '$lib/data/warmCache';
 	import FactCard from '$lib/components/FactCard.svelte';
 	import FactFilterSheet from '$lib/components/FactFilterSheet.svelte';
@@ -27,16 +27,20 @@
 		loading = true;
 		failed = false;
 		const lang = $language;
-		loadFacts(lang)
-			.then((f) => {
-				facts = f;
+		return watchContent<{ facts: Fact[] }>(`/api/facts?language=${lang}`, {
+			data: (body) => {
+				facts = body.facts;
+				loading = false;
 				warmFacts(
-					f.map((x) => x.id),
+					facts.map((x) => x.id),
 					lang
 				);
-			})
-			.catch(() => (failed = true))
-			.finally(() => (loading = false));
+			},
+			failed: () => {
+				failed = true;
+				loading = false;
+			}
+		});
 	});
 
 	const te = $derived($language === 'te');

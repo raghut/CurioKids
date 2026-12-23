@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { IS_APP } from '$lib/app/platform';
 
 	let { children } = $props();
 	let showSplash = $state(true);
@@ -15,11 +16,21 @@
 
 	onMount(() => {
 		mounted = true;
+		if (IS_APP) void handleBackButton();
 		// Show splash for 1 second on first load
 		setTimeout(() => {
 			showSplash = false;
 		}, 1000);
 	});
+
+	/** Android's back button: one screen back, and out of the app from home. */
+	async function handleBackButton() {
+		const { App } = await import('@capacitor/app');
+		await App.addListener('backButton', ({ canGoBack }) => {
+			if (canGoBack && location.pathname !== '/') history.back();
+			else void App.exitApp();
+		});
+	}
 
 	// Redirect to language picker if no language set (except if already there, or in admin)
 	$effect(() => {

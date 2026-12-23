@@ -3,11 +3,12 @@
 	import { goto } from '$app/navigation';
 	import { language } from '$lib/stores/language';
 	import { progress } from '$lib/stores/progress';
-	import { generatedStories } from '$lib/stores/generatedStories';
+	import { watchContent } from '$lib/data/watchContent';
 	import { loadStory } from '$lib/data/loadContent';
 	import { X, Printer } from 'lucide-svelte';
 	import PrintableStory from '$lib/components/PrintableStory.svelte';
 	import StoryReader from '$lib/components/StoryReader.svelte';
+	import { IS_APP } from '$lib/app/platform';
 	import type { Story, GeneratedStory } from '$lib/types';
 
 	let story = $state<Story | GeneratedStory | null>(null);
@@ -20,21 +21,19 @@
 		notFound = false;
 
 		// Try the backend gallery first (generated stories).
-		generatedStories.getStory(id).then((gen) => {
-			if (gen) {
-				story = gen;
-				return;
-			}
+		const lang = $language;
+		return watchContent<{ story: GeneratedStory }>(`/api/stories/${id}`, {
+			data: (body) => (story = body.story),
 			// Fall back to curated (bundled) content.
-			if ($language) {
-				loadStory(id, $language).then((s) => {
+			missing: () => {
+				if (!lang) return void (notFound = true);
+				void loadStory(id, lang).then((s) => {
 					story = s;
 					notFound = s === null;
 				});
-			} else {
-				notFound = true;
-			}
-		}).catch(() => (notFound = true));
+			},
+			failed: () => (notFound = true)
+		});
 	});
 
 	type ViewPage = { text: string; image_url?: string };
@@ -109,13 +108,15 @@
 				onDone={done}
 			>
 				{#snippet actions()}
-					<button
-						onclick={() => window.print()}
-						class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
-						aria-label="Print"
-					>
-						<Printer size={26} strokeWidth={1.5} />
-					</button>
+					{#if !IS_APP}
+						<button
+							onclick={() => window.print()}
+							class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
+							aria-label="Print"
+						>
+							<Printer size={26} strokeWidth={1.5} />
+						</button>
+					{/if}
 					{@render closeButton()}
 				{/snippet}
 			</StoryReader>

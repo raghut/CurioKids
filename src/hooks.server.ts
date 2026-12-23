@@ -1,5 +1,6 @@
 import { redirect, json } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit';
+import { isContentApi } from '$lib/offline/cacheRules';
 import { COOKIE_NAME, verifyAdminCookie, isAdminConfigured } from '$lib/server/adminAuth';
 
 const LOGIN_PATH = '/admin/login';
@@ -34,5 +35,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+	// The store app's pages live on the phone, so its reads are cross-origin. These APIs are
+	// already public and read no cookies, so any origin may read them.
+	if (event.request.method === 'GET' && isContentApi(pathname)) {
+		response.headers.set('access-control-allow-origin', '*');
+	}
+	return response;
 };
